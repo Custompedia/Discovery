@@ -17,7 +17,9 @@ jobs:
       - uses: actions/checkout@v6
       - name: Assemble and verify source package
         run: |
-          cat source-parts/part-* > /tmp/mkl-platform-source.tar.gz.b64
+          cat source-parts/part-* | LC_ALL=C tr -cd 'A-Za-z0-9+/=' > /tmp/mkl-platform-source.tar.gz.b64
+          echo "Assembled base64 characters: $(wc -c < /tmp/mkl-platform-source.tar.gz.b64)"
+          test "$(wc -c < /tmp/mkl-platform-source.tar.gz.b64)" -eq 77964
           base64 -d /tmp/mkl-platform-source.tar.gz.b64 > /tmp/mkl-platform-source.tar.gz
           echo "abbff0f97fcd6c4c2d75f3a7f73fda66452f4294c47f89bb51f4db4e068e2517  /tmp/mkl-platform-source.tar.gz" | sha256sum -c -
           mkdir -p /tmp/mkl-source
