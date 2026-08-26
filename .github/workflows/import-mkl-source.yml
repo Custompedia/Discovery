@@ -1,0 +1,33 @@
+name: Import MKL source package
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "mkl-platform-source.tar.gz.b64"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Decode source package
+        run: |
+          base64 -d mkl-platform-source.tar.gz.b64 > /tmp/mkl-platform-source.tar.gz
+          mkdir -p /tmp/mkl-source
+          tar -xzf /tmp/mkl-platform-source.tar.gz -C /tmp/mkl-source
+      - name: Replace repository content
+        run: |
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -a /tmp/mkl-source/. .
+      - name: Commit production source
+        run: |
+          git config user.name "Custompedia Automation"
+          git config user.email "hello@custompedia.agency"
+          git add -A
+          git commit -m "Add complete MKL production infrastructure"
+          git push origin main
