@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "mkl-platform-source.tar.gz.b64"
+      - "mkl-source.ready"
   workflow_dispatch:
 
 permissions:
@@ -15,9 +15,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - name: Decode source package
+      - name: Assemble and verify source package
         run: |
-          base64 -d mkl-platform-source.tar.gz.b64 > /tmp/mkl-platform-source.tar.gz
+          cat source-parts/part-* > /tmp/mkl-platform-source.tar.gz.b64
+          base64 -d /tmp/mkl-platform-source.tar.gz.b64 > /tmp/mkl-platform-source.tar.gz
+          echo "abbff0f97fcd6c4c2d75f3a7f73fda66452f4294c47f89bb51f4db4e068e2517  /tmp/mkl-platform-source.tar.gz" | sha256sum -c -
           mkdir -p /tmp/mkl-source
           tar -xzf /tmp/mkl-platform-source.tar.gz -C /tmp/mkl-source
       - name: Replace repository content
